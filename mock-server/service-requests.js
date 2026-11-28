@@ -8,6 +8,7 @@ const serviceRequestsFile = fileURLToPath(new URL('./data/service-requests.json'
 
 const serviceRequestTemplates = [
   {
+    key: 'palermo',
     address: 'Av. Santa Fe 4200, Palermo, CABA',
     emergencyType: 'Emergencia médica',
     priority: 'MEDIA',
@@ -16,6 +17,7 @@ const serviceRequestTemplates = [
     longitude: -58.4244,
   },
   {
+    key: 'once',
     address: 'Av. Pueyrredón 400, Balvanera (Once), CABA',
     emergencyType: 'Accidente vial',
     priority: 'ALTA',
@@ -24,6 +26,7 @@ const serviceRequestTemplates = [
     longitude: -58.4075,
   },
   {
+    key: 'recoleta',
     address: 'Av. Callao 1200, Recoleta, CABA',
     emergencyType: 'Emergencia médica',
     priority: 'ALTA',
@@ -32,6 +35,7 @@ const serviceRequestTemplates = [
     longitude: -58.3949,
   },
   {
+    key: 'flores',
     address: 'Av. Nazca 58, Flores, CABA',
     emergencyType: 'Accidente vial',
     priority: 'MEDIA',
@@ -242,6 +246,51 @@ export function registerServiceRequests(app, store, sessions, { fcmTokensByAmbul
     return res.status(200).json({ ambulanceId, status });
   });
 
+  // Ubicacion GPS que la app envia periodicamente (intervalo configurable en la app).
+  const lastLocations = new Map();
+
+  const isFiniteNumber = value => typeof value === 'number' && Number.isFinite(value);
+
+  app.post('/api/v1/location', requireSession, (req, res) => {
+    const { ambulanceId, latitude, longitude, timestamp } = req.body ?? {};
+    const sessionAmbulanceId = res.locals.session.ambulanceId;
+
+    if (
+      !req.body || Array.isArray(req.body) ||
+      !isFiniteNumber(latitude) || latitude < -90 || latitude > 90 ||
+      !isFiniteNumber(longitude) || longitude < -180 || longitude > 180 ||
+      !isFiniteNumber(timestamp) || timestamp <= 0
+    ) {
+      return res.status(400).json({
+        error: 'Se requieren latitude (-90..90), longitude (-180..180) y timestamp en ms.',
+      });
+    }
+
+    if (typeof ambulanceId === 'string' && ambulanceId !== sessionAmbulanceId) {
+      return res.status(403).json({ error: 'La ubicacion no corresponde a la ambulancia de la sesion.' });
+    }
+
+    lastLocations.set(sessionAmbulanceId, {
+      latitude,
+      longitude,
+      timestamp,
+      receivedAt: new Date().toISOString(),
+    });
+
+    return res.status(204).end();
+  });
+
+  // Para verificar el tracking desde la consola, sin la app.
+  app.get('/internal/v1/ambulances/:ambulanceId/location', validatePathAmbulanceId, (req, res) => {
+    const location = lastLocations.get(req.params.ambulanceId);
+
+    if (!location) {
+      return res.status(404).json({ error: 'Todavia no se recibio una ubicacion para esta ambulancia.' });
+    }
+
+    return res.json({ ambulanceId: req.params.ambulanceId, ...location });
+  });
+
   app.post('/api/v1/notifications/device-token', (req, res) => {
     const token = req.body?.token;
 
@@ -426,11 +475,31 @@ export function registerServiceRequests(app, store, sessions, { fcmTokensByAmbul
         });
       }
 
-      const template = serviceRequestTemplates[randomInt(serviceRequestTemplates.length)];
+      // Sin parametro la emergencia sale al azar; con ?template= se elige una fija,
+      // util para que coincida con una ruta de docs/demo/rutas/.
+      const requestedTemplate =
+        (typeof req.query?.template === 'string' && req.query.template) ||
+        (typeof req.body?.template === 'string' && req.body.template) ||
+        null;
+
+      let template;
+      if (requestedTemplate) {
+        const wanted = requestedTemplate.trim().toLowerCase();
+        template = serviceRequestTemplates.find(item => item.key === wanted);
+        if (!template) {
+          return res.status(400).json({
+            error: `No existe la plantilla '${requestedTemplate}'.`,
+            plantillasDisponibles: serviceRequestTemplates.map(item => item.key),
+          });
+        }
+      } else {
+        template = serviceRequestTemplates[randomInt(serviceRequestTemplates.length)];
+      }
+      const { key: _templateKey, ...templateFields } = template;
       const serviceRequest = {
         id: randomUUID(),
         ambulanceId,
-        ...template,
+        ...templateFields,
         createdAt: new Date().toISOString(),
         status: 'PENDING',
       };

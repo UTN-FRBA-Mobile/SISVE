@@ -27,6 +27,20 @@ curl -X POST http://127.0.0.1:8585/internal/v1/ambulances/AMB-001/service-reques
 
 La respuesta incluye el campo `id` de la solicitud; la push incluye ese mismo valor como `dispatchId`. Usalo para responder al despacho, consultarlo o solicitar el destino de traslado.
 
+### Elegir la emergencia (parámetro `template`)
+
+Sin parámetros la emergencia se elige al azar entre las plantillas. Para que sea siempre la misma, pasá `template` por query string o en el body:
+
+```sh
+curl -X POST "http://127.0.0.1:8585/internal/v1/ambulances/AMB-001/service-requests?template=flores"
+```
+
+Plantillas disponibles: `palermo`, `once`, `recoleta`, `flores`. Si se pasa una que no existe, responde `400` con la lista.
+
+Cada clave corresponde a una de las rutas de [`docs/demo/rutas/`](../docs/demo/rutas/): `flores` va con `FRBA__hacia__emerg-flores.gpx`, `once` con `FRBA__hacia__emerg-once.gpx`, y asi.
+
+Conviene que la emergencia coincida con la ruta que se reproduce en el emulador. Si la ambulancia maneja hacia otro lado, la app detecta que se salio del recorrido y le vuelve a pedir la ruta a OSRM cada 15 segundos durante toda la demo.
+
 ## Traslado al centro de salud
 
 Método: `POST`
@@ -58,6 +72,8 @@ Obtené el token con `POST /api/v1/auth/login`. Credenciales ficticias de demo:
 | `POST` | `/api/v1/auth/login` | No | Inicia sesión. JSON: `{"ambulanceId":"AMB-001","pin":"123456"}`. Devuelve token, ambulancia y operador. |
 | `POST` | `/api/v1/status` | Sesión | Cambia el estado. JSON: `{"status":"EN_SERVICIO"}` o `{"status":"FUERA_DE_SERVICIO"}`. |
 | `POST` | `/api/v1/notifications/fcm-token` | Sesión | Registra el token FCM. JSON: `{"token":"<token-fcm>"}`. |
+| `POST` | `/api/v1/location` | Sesión | Recibe la posición GPS que la app envía periódicamente. JSON: `{"ambulanceId":"AMB-001","latitude":-34.6042,"longitude":-58.3865,"timestamp":1795891218873}`. Responde `204`. Valida rangos (`400`) y que la ambulancia coincida con la de la sesión (`403`). |
+| `GET` | `/internal/v1/ambulances/:ambulanceId/location` | No | Última posición recibida de esa ambulancia, para verificar el tracking desde la consola. `404` si todavía no llegó ninguna. |
 | `POST` | `/api/v1/access/photo` | Sesión | Sube una foto JPEG de acceso como `multipart/form-data`: `photo` (archivo), `accessId` (UUID) y `capturedAt` (milisegundos Unix). |
 
 ### Solicitudes de servicio y despachos
