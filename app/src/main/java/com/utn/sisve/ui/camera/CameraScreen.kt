@@ -299,14 +299,25 @@ private fun FrontCameraPreview(
                     val initializedProvider = future.get()
                     provider = initializedProvider
 
-                    if (!initializedProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)) {
-                        currentOnError(CameraPreviewError.NO_FRONT_CAMERA)
-                        return@Runnable
+                    // Se prefiere la frontal para el registro de acceso. Si el dispositivo no
+                    // tiene una (por ejemplo, un emulador con una sola webcam mapeada), se cae a
+                    // la trasera en vez de bloquear el flujo.
+                    val selector = when {
+                        initializedProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) ->
+                            CameraSelector.DEFAULT_FRONT_CAMERA
+
+                        initializedProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) ->
+                            CameraSelector.DEFAULT_BACK_CAMERA
+
+                        else -> {
+                            currentOnError(CameraPreviewError.NO_FRONT_CAMERA)
+                            return@Runnable
+                        }
                     }
 
                     camera = initializedProvider.bindToLifecycle(
                         lifecycleOwner,
-                        CameraSelector.DEFAULT_FRONT_CAMERA,
+                        selector,
                         preview,
                         imageCapture
                     )

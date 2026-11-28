@@ -101,9 +101,11 @@ class SisveFirebaseMessagingService : FirebaseMessagingService() {
             putExtra("dispatchId", callId)
         }
 
+        // Un requestCode por despacho: con 0 fijo, todas las notificaciones comparten
+        // un unico PendingIntent y tocar cualquiera abre el ultimo que lo haya actualizado.
         val pendingIntent = PendingIntent.getActivity(
             this,
-            0,
+            callId.hashCode(),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
