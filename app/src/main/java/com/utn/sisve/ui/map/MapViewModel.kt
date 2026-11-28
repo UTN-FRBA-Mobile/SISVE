@@ -37,6 +37,9 @@ data class MapUiState(
     val pathFollowsStreets: Boolean = false,
     val routeStatus: RouteStatus? = null,
     val distanceMeters: Float? = null,
+    // Distancia en linea recta al destino: es la que define la llegada.
+    val metersToDestination: Float? = null,
+    val arrivedAtDestination: Boolean = false,
     val follow: Boolean = true
 )
 
@@ -90,6 +93,18 @@ class MapViewModel @Inject constructor(
             onRoute -> RouteMath.length(path).toFloat()
             else -> straightDistance(path.first(), path.last())
         }
+        val metersToDestination = if (current != null && dest.coord != null) {
+            straightDistance(current, dest.coord)
+        } else {
+            null
+        }
+        // Se llego si falta poco por la ruta O si el punto esta cerca en linea recta.
+        // Hace falta mirar las dos: hay destinos (hospitales, por ejemplo) cuyas
+        // coordenadas caen dentro de la manzana, y por calle no se puede llegar a
+        // menos de 50 m aunque el recorrido ya se haya terminado.
+        val arrivalDistance = listOfNotNull(metersToDestination, distance).minOrNull()
+        val arrived = arrivalDistance != null && arrivalDistance <= ARRIVAL_METERS
+
         val status = when {
             dest.coord == null || current == null -> null
             onRoute -> RouteStatus.FOLLOWING
@@ -109,6 +124,8 @@ class MapViewModel @Inject constructor(
             pathFollowsStreets = onRoute,
             routeStatus = status,
             distanceMeters = distance,
+            metersToDestination = metersToDestination,
+            arrivedAtDestination = arrived,
             follow = rs.follow
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MapUiState())
@@ -182,5 +199,8 @@ class MapViewModel @Inject constructor(
     private companion object {
         const val OFF_ROUTE_METERS = 80.0
         const val RETRY_MILLIS = 15_000L
+
+        // Radio dentro del cual se considera que la ambulancia llego al destino.
+        const val ARRIVAL_METERS = 50.0
     }
 }

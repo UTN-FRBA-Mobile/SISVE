@@ -1,5 +1,6 @@
 package com.utn.sisve.ui.dispatch
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -30,12 +31,18 @@ fun DispatchScreen(
     LaunchedEffect(uiState.isAccepted) { if (uiState.isAccepted) onAccepted() }
     LaunchedEffect(uiState.isRejected) { if (uiState.isRejected) onRejected() }
 
+    // El gesto de volver tambien desestima, en vez de dejar la emergencia pendiente.
+    BackHandler(enabled = !uiState.isAccepted && !uiState.isRejected) {
+        viewModel.dismissDispatch()
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.dispatch_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    // Salir sin responder desestima la alerta (y la libera en el servidor).
+                    IconButton(onClick = { viewModel.dismissDispatch() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.navigate_back))
                     }
                 },
@@ -90,6 +97,16 @@ fun DispatchScreen(
             }
 
             Spacer(Modifier.height(16.dp))
+
+            uiState.secondsLeft?.let { seconds ->
+                Text(
+                    text = stringResource(R.string.dispatch_seconds_left, seconds),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (seconds <= 10) MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
 
             uiState.error?.let { error ->
                 Text(

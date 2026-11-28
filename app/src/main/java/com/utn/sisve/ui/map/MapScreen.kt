@@ -6,7 +6,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -23,6 +27,15 @@ fun MapScreen(
     viewModel: MapViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // La llegada se reconoce sola al entrar en el radio; se avisa una unica vez.
+    var arrivalNotified by remember { mutableStateOf(false) }
+    LaunchedEffect(state.arrivedAtDestination) {
+        if (state.arrivedAtDestination && !arrivalNotified) {
+            arrivalNotified = true
+            onArrived()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -112,9 +125,21 @@ fun MapScreen(
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
-                    // Botón temporal para probar el flujo post-arribo
+                    if (state.arrivedAtDestination) {
+                        Text(
+                            stringResource(R.string.map_arrived),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    // Permite forzar el arribo cuando el GPS no llega al radio (demo).
                     OutlinedButton(onClick = onArrived, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.map_simulate_arrival))
+                        Text(
+                            stringResource(
+                                if (state.arrivedAtDestination) R.string.map_continue_arrival
+                                else R.string.map_simulate_arrival
+                            )
+                        )
                     }
                 }
             }

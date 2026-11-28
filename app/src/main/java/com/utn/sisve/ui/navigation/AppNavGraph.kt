@@ -3,6 +3,9 @@ package com.utn.sisve.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -172,10 +175,26 @@ fun AppNavGraph(
         }
 
         composable(AppRoute.PostArrival.route) {
+            // El destino de derivacion lo asigna el servidor; recien ahi se vuelve al mapa.
+            var transferFailed by remember { mutableStateOf(false) }
+            var requestingTransfer by remember { mutableStateOf(false) }
+
             PostArrivalScreen(
+                transferFailed = transferFailed,
+                requestingTransfer = requestingTransfer,
                 onTransferToHospital = {
-                    // Vuelve al mapa con un nuevo destino (Centro de Salud)
-                    navController.navigate(AppRoute.Map.route)
+                    if (!requestingTransfer) {
+                        requestingTransfer = true
+                        transferFailed = false
+                        viewModel.requestTransportDestination { assigned ->
+                            requestingTransfer = false
+                            if (assigned) {
+                                navController.navigate(AppRoute.Map.route)
+                            } else {
+                                transferFailed = true
+                            }
+                        }
+                    }
                 },
                 onFinalizeEmergency = {
                     viewModel.finalizeEmergency()

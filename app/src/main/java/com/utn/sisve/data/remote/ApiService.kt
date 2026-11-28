@@ -55,6 +55,11 @@ interface ApiService {
         @Query("accepted") accepted: Boolean
     ): Response<Unit>
 
+    @POST("dispatch/{id}/transport-destination")
+    suspend fun requestTransportDestination(
+        @Path("id") dispatchId: String
+    ): com.utn.sisve.data.remote.dto.TransportDestinationResponse
+
     @POST("dispatch/finalize")
     suspend fun finalizeDispatch(): Response<Unit>
 

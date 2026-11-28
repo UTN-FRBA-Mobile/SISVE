@@ -92,7 +92,11 @@
 
     <!-- Mapa y llegada -->
     <string name="map_title">Mapa</string>
-    <string name="map_simulate_arrival">Simular llegada a destino</string>
+    <string name="map_simulate_arrival">Forzar llegada a destino</string>
+    <string name="map_arrived">Llegaste al destino</string>
+    <string name="dispatch_seconds_left">Respondé en %1$d s o la emergencia se rechaza sola</string>
+    <string name="map_continue_arrival">Continuar</string>
+    <string name="arrival_transfer_error">No se pudo obtener el centro de salud. Intentá de nuevo.</string>
     <string name="arrival_title">Emergencia en curso</string>
     <string name="arrival_new_route">Se muestra nuevo recorrido</string>
     <string name="arrival_transfer">Destino: traslado a Centro de Salud</string>

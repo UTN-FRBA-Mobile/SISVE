@@ -10,6 +10,8 @@ import com.utn.sisve.repository.ApiRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +25,9 @@ data class DispatchUiState(
     val isAccepted: Boolean = false,
     val isRejected: Boolean = false,
     val isResponding: Boolean = false,
+    // Segundos que quedan para responder; al llegar a cero la emergencia se rechaza sola.
+    val secondsLeft: Int? = null,
+    val timedOut: Boolean = false,
     val error: String? = null
 )
 
@@ -35,6 +40,33 @@ class DispatchViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(DispatchUiState())
     val uiState: StateFlow<DispatchUiState> = _uiState.asStateFlow()
+
+    private var timeoutJob: Job? = null
+
+    /**
+     * Arranca la cuenta regresiva para responder. Si se agota sin respuesta,
+     * la emergencia se rechaza automaticamente.
+     */
+    private fun startResponseTimeout() {
+        timeoutJob?.cancel()
+        timeoutJob = viewModelScope.launch {
+            for (remaining in RESPONSE_TIMEOUT_SECONDS downTo 1) {
+                _uiState.update { it.copy(secondsLeft = remaining) }
+                delay(1_000)
+            }
+            _uiState.update { it.copy(secondsLeft = 0, timedOut = true) }
+
+            val state = _uiState.value
+            if (!state.isAccepted && !state.isRejected && !state.isResponding) {
+                rejectDispatch()
+            }
+        }
+    }
+
+    override fun onCleared() {
+        timeoutJob?.cancel()
+        super.onCleared()
+    }
 
     fun loadCall(callId: String) {
         viewModelScope.launch {
@@ -67,6 +99,7 @@ class DispatchViewModel @Inject constructor(
 
                 activeDispatchStore.setPending(call)
                 _uiState.update { it.copy(isLoading = false, call = call) }
+                startResponseTimeout()
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
@@ -81,6 +114,7 @@ class DispatchViewModel @Inject constructor(
     }
 
     fun acceptDispatch() {
+        timeoutJob?.cancel()
         viewModelScope.launch {
             val call = _uiState.value.call ?: return@launch
             _uiState.update { it.copy(isResponding = true, error = null) }
@@ -104,7 +138,19 @@ class DispatchViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Desestima la alerta al salir de la pantalla sin responder.
+     * Avisa al servidor igual que un rechazo: si no, la solicitud queda PENDING
+     * y bloquea las emergencias siguientes de esta ambulancia.
+     */
+    fun dismissDispatch() {
+        val state = _uiState.value
+        if (state.isAccepted || state.isRejected || state.isResponding) return
+        rejectDispatch()
+    }
+
     fun rejectDispatch() {
+        timeoutJob?.cancel()
         viewModelScope.launch {
             val call = _uiState.value.call ?: return@launch
             _uiState.update { it.copy(isResponding = true, error = null) }
@@ -126,5 +172,9 @@ class DispatchViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private companion object {
+        const val RESPONSE_TIMEOUT_SECONDS = 50
     }
 }

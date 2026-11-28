@@ -94,6 +94,16 @@ class ApiRepository @Inject constructor(
         }
     }
 
+    /** Pide al servidor el centro de salud de derivacion. Devuelve null si falla. */
+    suspend fun requestTransportDestination(
+        dispatchId: String
+    ): com.utn.sisve.data.remote.dto.TransportDestination? =
+        try {
+            apiService.requestTransportDestination(dispatchId).transportDestination
+        } catch (_: Exception) {
+            null
+        }
+
     suspend fun finalizeDispatch() {
         try {
             apiService.finalizeDispatch()

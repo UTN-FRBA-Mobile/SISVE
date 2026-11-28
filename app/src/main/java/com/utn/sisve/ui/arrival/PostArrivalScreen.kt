@@ -17,7 +17,9 @@ import androidx.compose.ui.unit.dp
 fun PostArrivalScreen(
     onTransferToHospital: () -> Unit,
     onFinalizeEmergency: () -> Unit,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    transferFailed: Boolean = false,
+    requestingTransfer: Boolean = false
 ) {
     Scaffold(
         topBar = {
@@ -50,12 +52,20 @@ fun PostArrivalScreen(
                     )
                     Button(
                         onClick = onTransferToHospital,
+                        enabled = !requestingTransfer,
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary
                         )
                     ) {
                         Text(stringResource(R.string.arrival_transfer), fontWeight = FontWeight.Bold)
+                    }
+                    if (transferFailed) {
+                        Text(
+                            text = stringResource(R.string.arrival_transfer_error),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
                     }
                 }
             }

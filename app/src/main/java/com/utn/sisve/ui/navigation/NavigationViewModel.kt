@@ -23,6 +23,36 @@ class NavigationViewModel @Inject constructor(
 ) : ViewModel() {
     val sessionState: StateFlow<SessionState> = sessionManager.state
 
+    /**
+     * Pide el centro de salud de derivacion y lo deja como nuevo destino activo.
+     * El mapa observa el despacho activo, asi que recalcula la ruta solo.
+     * [onResult] recibe false si el servidor no asigno un destino.
+     */
+    fun requestTransportDestination(onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val current = activeDispatchStore.dispatch.value
+            if (current == null) {
+                onResult(false)
+                return@launch
+            }
+
+            val hospital = apiRepository.requestTransportDestination(current.id)
+            if (hospital == null) {
+                onResult(false)
+                return@launch
+            }
+
+            activeDispatchStore.set(
+                current.copy(
+                    address = "${hospital.name} - ${hospital.address}",
+                    latitude = hospital.latitude,
+                    longitude = hospital.longitude
+                )
+            )
+            onResult(true)
+        }
+    }
+
     fun finalizeEmergency() {
         viewModelScope.launch {
             activeDispatchStore.clear()
