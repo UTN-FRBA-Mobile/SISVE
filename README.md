@@ -2,7 +2,23 @@
 
 Sistema de Información y Seguimiento de Vehículos de Emergencia (SISVE)
 
-Aplicación móvil desarrollada para la gestión y seguimiento de ambulancias, permitiendo centralizar el estado de los vehículos de emergencia, recibir despachos, transmitir su ubicación y facilitar la respuesta ante situaciones de emergencia.
+**Gestioná los servicios de tu ambulancia desde una sola app.**
+
+SISVE es una app para Android pensada para equipos de ambulancia. Recibí solicitudes de la central, consultá los datos de cada emergencia y seguí el recorrido en el mapa. Durante el servicio, la app comparte la ubicación de la ambulancia con la central.
+
+- **Vinculá tu ambulancia** escaneando su código QR e ingresá con tu PIN.
+- **Respondé a los despachos**: recibí notificaciones y aceptá o rechazá las solicitudes de servicio.
+- **Consultá el recorrido** hasta el lugar de la emergencia y, si corresponde, hasta el centro de salud.
+- **Revisá el historial** de servicios de tu unidad.
+
+## 📸 Capturas de pantalla
+
+<p>
+  <img src="docs/screenshots/image-login.png" alt="Inicio de sesión con PIN" width="200">
+  <img src="docs/screenshots/image-en-servicio.png" alt="Ambulancia en servicio" width="200">
+  <img src="docs/screenshots/image-recorrido.png" alt="Recorrido de la ambulancia en el mapa" width="200">
+  <img src="docs/screenshots/image-historial.png" alt="Historial de servicios de la ambulancia" width="200">
+</p>
 
 > Proyecto desarrollado en el marco de la materia Desarrollo de Aplicaciones para Dispositivos Móviles de la Universidad Tecnológica Nacional - Facultad Regional Buenos Aires (UTN.FRBA).
 > 
@@ -14,14 +30,6 @@ Aplicación móvil desarrollada para la gestión y seguimiento de ambulancias, p
 > + Martínez, Julián Ezequiel
 > + Scarazzato, Ruben Omar
 
-
-## 📱 Descripción
-
-SISVE es una aplicación Android destinada a ser utilizada en ambulancias para gestionar su operación durante el servicio.
-
-La aplicación permite identificar la ambulancia asociada al dispositivo, autenticar al usuario mediante un PIN, mantener actualizado el estado de la unidad y transmitir periódicamente su ubicación.
-
-Además, ante un nuevo despacho de emergencia, la aplicación puede recibir una notificación y presentar al operador la información necesaria para aceptar o rechazar el llamado y dirigirse al lugar correspondiente.
 
 ## 🎯 Objetivos
 
