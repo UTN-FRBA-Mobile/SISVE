@@ -66,18 +66,19 @@ Sincronizar automáticamente los datos pendientes cuando se restablece la conexi
 
 ## APIs
 
-### APis del sistema
+### APIs del sistema
 Como parte del proyecto se utilizan distintas APIs y funcionalidades provistas por el sistema operativo Android:
 
 - Cámara: Captura de fotografía durante el login
 - Geolocalización: Obtención periódica de la posición
 - Push Notifications: Recepción de despachos
 - Foreground Service: Seguimiento de ubicación en segundo plano
-- Maps: Visualización de ubicación y destino
 
-### APis externas
+### APIs externas
 
-[Completar]
+- **Firebase Cloud Messaging (FCM):** recepción de notificaciones de nuevos despachos.
+- **OSRM:** cálculo de los recorridos que se muestran en el mapa.
+- **CARTO:** imágenes del mapa base.
 
 ## UserFlow
 ![User Flow](docs/UserFlow.png)
@@ -101,7 +102,7 @@ Luego seleccionar un dispositivo físico o emulador y ejecutar la aplicación.
 Para correr el servidor mock de login y fotos (Node.js 22+): `cd mock-server && npm ci && npm start`; API base en `http://127.0.0.1:8585/api/v1/`. Usuarios de demo en `mock-server/demo-users.js` (por ejemplo, `AMB-001` / `123456`). Las fotos se guardan en `mock-server/uploads/` (ignorada por Git).
 
 Para generar solicitudes de emergencia:
-Ejemlo:
+Ejemplo:
 `curl -X POST http://127.0.0.1:8585/internal/v1/ambulances/AMB-001/service-requests`
 
 ## Licencia
