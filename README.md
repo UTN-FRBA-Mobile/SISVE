@@ -11,7 +11,7 @@ SISVE es una app para Android pensada para equipos de ambulancia. Recibí solici
 - **Consultá el recorrido** hasta el lugar de la emergencia y, si corresponde, hasta el centro de salud.
 - **Revisá el historial** de servicios de tu unidad.
 
-## 📸 Capturas de pantalla
+## Capturas de pantalla
 
 <p>
   <img src="docs/screenshots/image-login.png" alt="Inicio de sesión con PIN" width="200">
@@ -31,7 +31,7 @@ SISVE es una app para Android pensada para equipos de ambulancia. Recibí solici
 > + Scarazzato, Ruben Omar
 
 
-## 🎯 Objetivos
+## Objetivos
 
 Los principales objetivos del proyecto son:
 
@@ -55,45 +55,35 @@ Mantener información local cuando no existe conexión a Internet.
 
 Sincronizar automáticamente los datos pendientes cuando se restablece la conexión.
 
-## ✨ Funcionalidades
-🔐 Autenticación
+## Funcionalidades
+- Autenticación
+- Identificación de ambulancia
+- Geolocalización
+- Despachos de emergencia
+- Registro de accesos
+- Mapa y seguimiento
+- Comunicación con el servidor
 
-🚑 Identificación de ambulancia
-
-📍 Geolocalización
-
-🚨 Despachos de emergencia
-
-📷 Registro de accesos
-
-🗺️ Mapa y seguimiento
-
-🌐 Comunicación con el servidor
-
-## 📲 APIs 
+## APIs
 
 ### APis del sistema
 Como parte del proyecto se utilizan distintas APIs y funcionalidades provistas por el sistema operativo Android:
 
-📷 Cámara: Captura de fotografía durante el login
-
-📍 Geolocalización: Obtención periódica de la posición
-
-🔔 Push Notifications: Recepción de despachos
-
-⚙️ Foreground Service: Seguimiento de ubicación en segundo plano
-
-🗺️ Maps: Visualización de ubicación y destino
+- Cámara: Captura de fotografía durante el login
+- Geolocalización: Obtención periódica de la posición
+- Push Notifications: Recepción de despachos
+- Foreground Service: Seguimiento de ubicación en segundo plano
+- Maps: Visualización de ubicación y destino
 
 ### APis externas
 
 [Completar]
 
-## 🔀 UserFlow
+## UserFlow
 ![User Flow](docs/UserFlow.png)
 
 
-## 🚀 Instalación
+## Instalación
 
 Clonar el repositorio:
 
@@ -114,7 +104,7 @@ Para generar solicitudes de emergencia:
 Ejemlo:
 `curl -X POST http://127.0.0.1:8585/internal/v1/ambulances/AMB-001/service-requests`
 
-## 📄 Licencia
+## Licencia
 Este proyecto se distribuye bajo la licencia MIT.
 
 Ver el archivo LICENSE para más información.
